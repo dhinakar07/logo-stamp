@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo Stamp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
+<style>
+/* VOICE: a quiet darkroom tool — practical, confident, no fuss
+   IDEA: a contact sheet on a light table, every frame numbered and stamped
+   PICTURE: the live contact sheet of his own photos with the logo already placed
+   COLOUR+TYPE: paper/charcoal ground, near-black sheet, safelight red accent; Archivo + Inter
+   LAYOUT: modest title, settings column left, sheet fills the right; stacks under 900px */
+:root{color-scheme:light dark;--bg:light-dark(#efede8,#131313);--panel:light-dark(#fff,#1c1c1c);--ink:light-dark(#151515,#f0eee9);--mute:light-dark(#5b5853,#a3a09a);--line:light-dark(#dcd8d0,#2f2f2f);--red:#e0362b;--sheet:light-dark(#232323,#0a0a0a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Archivo,Inter,sans-serif;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h1 i{font-style:normal;color:var(--red)}
+header{padding:28px max(4vw,16px) 18px;display:flex;flex-wrap:wrap;gap:8px 32px;align-items:end;justify-content:space-between}
+header p{margin:0;color:var(--mute);max-width:60ch}
+main{display:grid;grid-template-columns:310px minmax(0,1fr);gap:20px;padding:0 max(4vw,16px) 40px;align-items:start}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:18px;position:sticky;top:16px}
+h2{font-size:17px;font-weight:700;margin-bottom:8px}
+.drop{border:1.5px dashed var(--line);border-radius:10px;padding:12px;text-align:center;color:var(--mute);font-size:14px;cursor:pointer;display:grid;gap:8px;place-items:center}
+.drop.over{border-color:var(--red);color:var(--ink)}
+.chk{background:conic-gradient(#ccc 25%,#fff 0 50%,#ccc 0 75%,#fff 0) 0 0/14px 14px;border-radius:6px;width:100%;height:84px;display:grid;place-items:center;padding:8px}
+.chk img{max-width:100%;max-height:68px}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:500}
+label.f span{display:flex;justify-content:space-between;color:var(--mute);font-weight:400}
+input[type=range]{width:100%;accent-color:var(--red);height:28px}
+select,.btn{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 14px}
+.btn{cursor:pointer;font-weight:600;font-size:15px}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tick{display:flex;gap:10px;align-items:center;font-size:14px;min-height:32px}
+.tick input{width:18px;height:18px;accent-color:var(--red)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}.btns .btn{flex:1 1 auto}
+.help{font-size:13px;color:var(--mute);margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--sheet);color:#eee;padding:14px 16px;border-radius:14px 14px 0 0}
+.bar b{font-family:Archivo;font-size:18px}
+#status{font-size:14px;color:#bbb}
+.sheet{background:var(--sheet);border-radius:0 0 14px 14px;padding:4px 16px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;min-height:340px;position:relative}
+.sheet.over{outline:3px dashed var(--red);outline-offset:-8px}
+.sample{grid-column:1/-1;color:#aaa;font-size:13px;margin:6px 0 0}
+.card{margin:0;background:#f7f5f0;color:#151515;border-radius:4px;padding:10px 10px 12px;display:grid;gap:8px;box-shadow:0 6px 18px #0006}
+.frame{background:#111;display:grid;place-items:center;aspect-ratio:1;border-radius:2px;overflow:hidden}
+.frame canvas{max-width:100%;max-height:100%;display:block}
+figcaption{display:flex;gap:8px;font-size:13px;align-items:baseline}
+.no{font-family:Archivo;font-weight:800;color:var(--red)}
+.fn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#555}
+.pick{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center}
+.pos{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,30px);gap:3px;background:#ddd9d0;padding:3px;border-radius:6px;aspect-ratio:auto}
+.pos button,.auto{border:0;border-radius:4px;background:#fff;cursor:pointer;font:600 12px Inter;color:#333;position:relative}
+.pos button::after{content:"";position:absolute;width:10px;height:6px;border-radius:2px;background:#bbb;left:50%;top:50%;translate:-50% -50%}
+.pos button.on::after{background:var(--red)}
+.pos button.on{background:#fff0ee;box-shadow:inset 0 0 0 1.5px var(--red)}
+.auto{height:63px;padding:0 10px;background:#ddd9d0}
+.auto.on{background:#151515;color:#fff}
+.row{display:flex;gap:6px}.row .btn{min-height:36px;font-size:13px;padding:0 10px;background:#fff;color:#151515;border-color:#d6d2c9}
+.row .btn:first-child{flex:1}
+.bad .frame{color:#f88;font-size:13px;padding:12px;text-align:center}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}aside{position:static}}
+@media(prefers-reduced-motion:no-preference){.card{animation:in .35s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style></head><body>
+<header>
+  <h1>Logo <i>Stamp</i></h1>
+  <p>Add a logo to every photo in one go. Each photo is checked for its calmest corner, so the logo sits on clear sky or plain background instead of over the subject. Originals are never changed — you get new copies.</p>
+</header>
+<main>
+<aside>
+  <section>
+    <h2>1. Your logo</h2>
+    <label class="drop" id="logoDrop" tabindex="0">
+      <div class="chk"><img id="logoPrev" alt="Logo preview" hidden></div>
+      <span id="logoHint">Drop logo here or click (PNG with transparent background works best)</span>
+      <input type="file" id="logoIn" accept="image/*" hidden>
+    </label>
+    <label class="tick"><input type="checkbox" id="bgRemove"> Remove white background from logo</label>
+  </section>
+  <section>
+    <h2>2. Photos</h2>
+    <div class="btns">
+      <label class="btn go" style="display:grid;place-items:center">Add photos<input type="file" id="photosIn" accept="image/*,.zip" multiple hidden></label>
+      <label class="btn" style="display:grid;place-items:center">Add folder<input type="file" id="folderIn" webkitdirectory multiple hidden></label>
+    </div>
+    <p class="help" style="margin-top:8px">From Google Drive: open the folder, choose Download, then drop the .zip file here as-is. JPG, PNG and WebP are supported.</p>
+  </section>
+  <section style="display:grid;gap:12px">
+    <h2 style="margin:0">3. Look</h2>
+    <label class="f">Logo size <span><span>small</span><output id="sizeO"></output></span><input type="range" id="size" min="6" max="45"></label>
+    <label class="f">Distance from edge <span><span>tight</span><output id="marginO"></output></span><input type="range" id="margin" min="1" max="12"></label>
+    <label class="f">Opacity <span><span>subtle</span><output id="opacityO"></output></span><input type="range" id="opacity" min="25" max="100"></label>
+    <label class="f">Logo colour
+      <select id="color"><option value="auto">Auto — white on dark, black on light</option><option value="original">Original colours</option><option value="white">Always white</option><option value="black">Always black</option></select></label>
+    <label class="f">Placement
+      <select id="place"><option value="smart">Smart — calmest corner per photo</option><option value="br">Always bottom right</option><option value="bl">Always bottom left</option><option value="bc">Always bottom centre</option><option value="tr">Always top right</option><option value="tl">Always top left</option><option value="tc">Always top centre</option></select></label>
+    <p class="help">Tap a spot under any photo to override its position.</p>
+  </section>
+</aside>
+<section>
+  <div class="bar"><b id="count">No photos yet</b><span id="status"></span>
+    <div class="btns"><button class="btn" id="clear">Clear</button><button class="btn go" id="zip" disabled>Download all (.zip)</button></div></div>
+  <div class="sheet" id="sheet"></div>
+</section>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const S={size:20,margin:4,opacity:90,color:'auto',place:'smart',bgRemove:false};
+try{Object.assign(S,JSON.parse(localStorage.getItem('ls-set')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('ls-set',JSON.stringify(S))}catch(e){}};
+const POS=['tl','tc','tr','bl','bc','br'];
+const NAME={tl:'Top left',tc:'Top centre',tr:'Top right',bl:'Bottom left',bc:'Bottom centre',br:'Bottom right'};
+let logoSrc=null,logo=null,photos=[],seq=0,part=0,dl=null;
+const sheet=$('#sheet'),status=t=>$('#status').textContent=t;
+const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const MIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp'};
+const ext=n=>(n.split('.').pop()||'').toLowerCase();
+
+const local={save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return{status:'saved'}}};
+if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dl=d;refresh()}).catch(()=>{});else dl=local;
+
+/* ---------- logo ---------- */
+function buildLogo(){
+  if(!logoSrc){logo=null;return}
+  const w=logoSrc.naturalWidth,h=logoSrc.naturalHeight,c=cv(w,h),x=c.getContext('2d');
+  x.drawImage(logoSrc,0,0);
+  const d=x.getImageData(0,0,w,h),p=d.data;
+  if(S.bgRemove)for(let i=0;i<p.length;i+=4){const m=Math.min(p[i],p[i+1],p[i+2]);if(m>235)p[i+3]=0;else if(m>205)p[i+3]=p[i+3]*(235-m)/30}
+  let x0=w,y0=h,x1=-1,y1=-1;
+  for(let y=0;y<h;y++)for(let X=0;X<w;X++)if(p[(y*w+X)*4+3]>10){if(X<x0)x0=X;if(X>x1)x1=X;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0){x0=0;y0=0;x1=w-1;y1=h-1}
+  x.putImageData(d,0,0);
+  const tw=x1-x0+1,th=y1-y0+1,o=cv(tw,th);o.getContext('2d').drawImage(c,x0,y0,tw,th,0,0,tw,th);
+  const tint=col=>{const t=cv(tw,th),g=t.getContext('2d');g.drawImage(o,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,tw,th);return t};
+  logo={o,w:tint('#ffffff'),b:tint('#111111'),a:th/tw};
+}
+function setLogo(file,persist=true){
+  const r=new FileReader();
+  r.onload=()=>{const im=new Image();im.onload=()=>{logoSrc=im;$('#logoPrev').src=r.result;$('#logoPrev').hidden=false;$('#logoHint').textContent='Click or drop to replace';buildLogo();renderAll();
+    if(persist)try{localStorage.setItem('ls-logo',r.result)}catch(e){}};im.src=r.result};
+  r.readAsDataURL(file);
+}
+
+/* ---------- analysis ---------- */
+function box(W,H,pos){
+  const m=Math.min(W,H);let lw=S.size/100*m,lh=lw*logo.a;
+  if(lh>.3*H){lh=.3*H;lw=lh/logo.a}
+  const g=S.margin/100*m;
+  return{x:pos[1]==='l'?g:pos[1]==='r'?W-g-lw:(W-lw)/2,y:pos[0]==='t'?g:H-g-lh,w:lw,h:lh};
+}
+function score(p,pos){
+  const{aw,ah,L,G}=p.ana,b=box(aw,ah,pos),pad=.15;
+  const x0=Math.max(0,Math.floor(b.x-b.w*pad)),x1=Math.min(aw-1,Math.ceil(b.x+b.w*(1+pad)));
+  const y0=Math.max(0,Math.floor(b.y-b.h*pad)),y1=Math.min(ah-1,Math.ceil(b.y+b.h*(1+pad)));
+  let n=0,sg=0,sl=0,sl2=0;
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*aw+x;sg+=G[i];sl+=L[i];sl2+=L[i]*L[i];n++}
+  n=n||1;const mean=sl/n,sd=Math.sqrt(Math.max(0,sl2/n-mean*mean));
+  return{s:sg/n+.5*sd+(pos[1]==='c'?.02:0)+(pos[0]==='t'?.01:0),lum:mean};
+}
+function decide(p){
+  let pos=p.pos;
+  if(!pos)pos=S.place==='smart'?POS.reduce((a,c)=>score(p,c).s<score(p,a).s?c:a,'br'):S.place;
+  const lum=score(p,pos).lum;
+  const v=S.color==='original'?'o':S.color==='white'?'w':S.color==='black'?'b':lum>.58?'b':'w';
+  return{pos,v};
+}
+function stamp(ctx,W,H,p){
+  if(!logo)return null;const d=decide(p),b=box(W,H,d.pos);
+  ctx.globalAlpha=S.opacity/100;ctx.imageSmoothingQuality='high';ctx.drawImage(logo[d.v],b.x,b.y,b.w,b.h);ctx.globalAlpha=1;return d;
+}
+async function analyse(p){
+  const bmp=await createImageBitmap(p.file);p.w=bmp.width;p.h=bmp.height;
+  const k=Math.min(1,320/Math.max(p.w,p.h)),aw=Math.max(2,Math.round(p.w*k)),ah=Math.max(2,Math.round(p.h*k));
+  const a=cv(aw,ah),ax=a.getContext('2d',{willReadFrequently:true});ax.drawImage(bmp,0,0,aw,ah);
+  const px=ax.getImageData(0,0,aw,ah).data,L=new Float32Array(aw*ah),G=new Float32Array(aw*ah);
+  for(let i=0;i<L.length;i++)L[i]=(.2126*px[i*4]+.7152*px[i*4+1]+.0722*px[i*4+2])/255;
+  for(let y=1;y<ah-1;y++)for(let x=1;x<aw-1;x++){const i=y*aw+x;G[i]=Math.abs(L[i+1]-L[i-1])+Math.abs(L[i+aw]-L[i-aw])}
+  const t=Math.min(1,560/Math.max(p.w,p.h)),base=cv(Math.round(p.w*t),Math.round(p.h*t));
+  base.getContext('2d').drawImage(bmp,0,0,base.width,base.height);bmp.close();
+  p.ana={aw,ah,L,G};p.base=base;
+}
+
+/* ---------- cards ---------- */
+function card(p){
+  const f=document.createElement('figure');f.className='card';
+  f.innerHTML=`<div class="frame"><canvas></canvas></div><figcaption><span class="no"></span><span class="fn"></span></figcaption>
+  <div class="pick"><button class="auto" title="Let the tool choose">Auto</button><div class="pos" role="group" aria-label="Logo position">${POS.map(q=>`<button data-p="${q}" aria-label="${NAME[q]}" title="${NAME[q]}"></button>`).join('')}</div></div>
+  <div class="row"><button class="btn one">Download</button><button class="btn rm" aria-label="Remove photo">Remove</button></div>`;
+  f.querySelector('.fn').textContent=p.name;
+  f.querySelector('.auto').onclick=()=>{p.pos=null;draw(p)};
+  f.querySelectorAll('.pos button').forEach(b=>b.onclick=()=>{p.pos=b.dataset.p;draw(p)});
+  f.querySelector('.rm').onclick=()=>{photos=photos.filter(q=>q!==p);f.remove();part=0;refresh()};
+  f.querySelector('.one').onclick=()=>one(p);
+  p.el=f;return f;
+}
+function draw(p){
+  if(p.bad||!p.base)return;
+  const c=p.el.querySelector('canvas');c.width=p.base.width;c.height=p.base.height;
+  const x=c.getContext('2d');x.drawImage(p.base,0,0);const d=stamp(x,c.width,c.height,p);
+  p.el.querySelector('.auto').classList.toggle('on',!p.pos);
+  p.el.querySelectorAll('.pos button').forEach(b=>b.classList.toggle('on',!!d&&b.dataset.p===d.pos));
+}
+function renderAll(){photos.forEach(draw);refresh()}
+function refresh(){
+  photos.forEach((p,i)=>p.el&&(p.el.querySelector('.no').textContent=String(i+1).padStart(2,'0')));
+  const ok=photos.filter(p=>!p.bad),n=ok.length,real=ok.filter(p=>!p.sample).length;
+  $('#count').textContent=n?`${n} photo${n>1?'s':''}`:'No photos yet';
+  const parts=Math.max(1,Math.ceil(n/40));
+  $('#zip').textContent=parts>1?`Download part ${part+1} of ${parts} (.zip)`:'Download all (.zip)';
+  $('#zip').disabled=!n||!logo;
+  if(!dl&&n)status('Open this page from its claude.ai link to download files.');
+  const s=$('.sample:not(.empty)');if(s)s.hidden=!ok.some(p=>p.sample);
+  if(!n&&!sheet.querySelector('.card,.empty'))sheet.innerHTML='<p class="sample empty" style="align-self:center;text-align:center;font-size:15px">Drop photos, a folder or a Google Drive .zip anywhere here.</p>';
+}
+
+/* ---------- adding files ---------- */
+async function unpack(list){
+  const out=[];
+  for(const f of list){
+    if(ext(f.name)==='zip'){
+      if(!window.fflate){status('Could not open .zip here — unzip it and add the folder instead.');continue}
+      const u=fflate.unzipSync(new Uint8Array(await f.arrayBuffer()),{filter:z=>!!MIME[ext(z.name)]&&!/(^|\/)(__MACOSX|\.)/.test(z.name)});
+      for(const n in u)out.push(new File([u[n]],n.split('/').pop(),{type:MIME[ext(n)]}));
+    }else if(MIME[ext(f.name)]||/^image\//.test(f.type))out.push(f);
+  }
+  return out;
+}
+async function addFiles(list){
+  const files=await unpack([...list]);if(!files.length){status('No JPG, PNG or WebP photos found.');return}
+  if(photos.some(p=>p.sample)){photos=photos.filter(p=>!p.sample);sheet.innerHTML=''}
+  if(!photos.length)sheet.innerHTML='';
+  part=0;
+  for(let i=0;i<files.length;i++){
+    status(`Reading ${i+1} of ${files.length}…`);
+    const p={id:++seq,file:files[i],name:files[i].name,pos:null};photos.push(p);sheet.append(card(p));
+    try{await analyse(p);draw(p)}catch(e){p.bad=true;p.el.classList.add('bad');p.el.querySelector('.frame').textContent='Can’t read this file (HEIC/RAW?). Export it as JPG.'}
+    refresh();
+  }
+  status('Ready. Check the previews, then download.');
+}
+async function walk(e,out){
+  if(e.isFile)out.push(await new Promise((r,j)=>e.file(r,j)));
+  else if(e.isDirectory){const rd=e.createReader();let b;do{b=await new Promise((r,j)=>rd.readEntries(r,j));for(const c of b)await walk(c,out)}while(b.length)}
+}
+async function dropped(ev){
+  const items=[...(ev.dataTransfer.items||[])].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
+  if(items.length){const out=[];for(const e of items)await walk(e,out);return out}
+  return [...ev.dataTransfer.files];
+}
+
+/* ---------- export ---------- */
+async function full(p){
+  const bmp=await createImageBitmap(p.file),c=cv(bmp.width,bmp.height),x=c.getContext('2d');
+  x.drawImage(bmp,0,0);bmp.close();stamp(x,c.width,c.height,p);
+  const png=ext(p.name)==='png';
+  const blob=await new Promise(r=>c.toBlob(r,png?'image/png':'image/jpeg',.95));c.width=c.height=0;
+  return{blob,name:png?p.name:p.name.replace(/\.[^.]+$/,'')+'.jpg'};
+}
+const why=e=>e&&e.code==='declined'?'Download cancelled.':e&&e.code==='rate_limited'?'Finish the open download prompt first.':'Download failed: '+((e&&e.message)||e);
+async function one(p){
+  if(!dl)return status('Open this page from its claude.ai link to download files.');
+  status('Preparing '+p.name+'…');
+  try{const r=await full(p);await dl.save({filename:r.name.replace(/(\.\w+)$/,'_logo$1'),data:r.blob});status('Saved '+r.name)}catch(e){status(why(e))}
+}
+$('#zip').onclick=async()=>{
+  if(!dl)return status('Open this page from its claude.ai link to download files.');
+  if(!window.fflate)return status('Zip tool did not load — use Download on each photo.');
+  const ok=photos.filter(p=>!p.bad),parts=Math.ceil(ok.length/40),chunk=ok.slice(part*40,part*40+40),files={},used=new Set();
+  $('#zip').disabled=true;
+  try{
+    for(let i=0;i<chunk.length;i++){
+      status(`Stamping full size ${i+1} of ${chunk.length}…`);
+      const r=await full(chunk[i]);let n=r.name,k=2;while(used.has(n))n=r.name.replace(/(\.\w+)$/,`-${k++}$1`);used.add(n);
+      files[n]=[new Uint8Array(await r.blob.arrayBuffer()),{level:0}];
+    }
+    status('Packing zip…');
+    const z=fflate.zipSync(files);
+    await dl.save({filename:parts>1?`photos-with-logo-part${part+1}.zip`:'photos-with-logo.zip',data:new Blob([z])});
+    status(parts>1?`Part ${part+1} saved.`:'Saved.');part=(part+1)%parts;
+  }catch(e){status(why(e))}
+  $('#zip').disabled=false;refresh();
+};
+$('#clear').onclick=()=>{photos=[];sheet.innerHTML='';part=0;status('');refresh()};
+
+/* ---------- controls ---------- */
+for(const k of ['size','margin','opacity']){const el=$('#'+k),o=$('#'+k+'O');el.value=S[k];o.textContent=S[k]+'%';
+  el.oninput=()=>{S[k]=+el.value;o.textContent=el.value+'%';save();renderAll()}}
+for(const k of ['color','place']){const el=$('#'+k);el.value=S[k];el.onchange=()=>{S[k]=el.value;save();renderAll()}}
+$('#bgRemove').checked=S.bgRemove;$('#bgRemove').onchange=e=>{S.bgRemove=e.target.checked;save();buildLogo();renderAll()};
+$('#logoIn').onchange=e=>e.target.files[0]&&setLogo(e.target.files[0]);
+$('#photosIn').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+$('#folderIn').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+const ld=$('#logoDrop');
+ld.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#logoIn').click()}});
+ld.addEventListener('dragover',e=>{e.preventDefault();e.stopPropagation();ld.classList.add('over')});
+ld.addEventListener('dragleave',()=>ld.classList.remove('over'));
+ld.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();ld.classList.remove('over');const f=e.dataTransfer.files[0];f&&setLogo(f)});
+document.addEventListener('dragover',e=>{e.preventDefault();sheet.classList.add('over')});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)sheet.classList.remove('over')});
+document.addEventListener('drop',async e=>{e.preventDefault();sheet.classList.remove('over');addFiles(await dropped(e))});
+
+/* ---------- sample content ---------- */
+async function sampleFile(w,h,paint,name){const c=cv(w,h);paint(c.getContext('2d'),w,h);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));return new File([b],name,{type:'image/jpeg'})}
+async function samples(){
+  const f1=await sampleFile(1500,1000,(x,w,h)=>{let g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#f6c48a');g.addColorStop(.6,'#f39a6b');g.addColorStop(1,'#5a2f3a');x.fillStyle=g;x.fillRect(0,0,w,h);
+    x.fillStyle='#ffe7b8';x.beginPath();x.arc(w*.3,h*.52,70,0,7);x.fill();x.fillStyle='#2b1a24';x.beginPath();x.moveTo(0,h);for(let i=0;i<=20;i++)x.lineTo(i*w/20,h*.62+Math.sin(i*1.3)*40+((i*37)%23)*3);x.lineTo(w,h);x.fill();
+    for(let i=0;i<900;i++){x.fillStyle=`rgba(0,0,0,${(i%7)/40})`;x.fillRect((i*97)%w,h*.7+(i*53)%(h*.3),3,8)}},'sunset-ridge.jpg');
+  const f2=await sampleFile(1000,1400,(x,w,h)=>{let g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#e9edf0');g.addColorStop(1,'#c8d0d6');x.fillStyle=g;x.fillRect(0,0,w,h);
+    x.fillStyle='#2d3a44';x.beginPath();x.ellipse(w/2,h*.62,w*.3,h*.38,0,0,7);x.fill();x.fillStyle='#d9a98a';x.beginPath();x.arc(w/2,h*.33,w*.15,0,7);x.fill();
+    for(let i=0;i<600;i++){x.strokeStyle=`hsl(${(i*13)%360} 40% 35% / .5)`;x.beginPath();const a=(i*31)%w,b=h*.75+(i*17)%(h*.25);x.moveTo(a,b);x.lineTo(a+((i*7)%30)-15,b+20);x.stroke()}},'studio-portrait.jpg');
+  const f3=await sampleFile(1500,1000,(x,w,h)=>{x.fillStyle='#1d2d2a';x.fillRect(0,0,w,h);
+    for(let i=0;i<1600;i++){x.strokeStyle=`hsl(${90+(i*7)%60} 45% ${25+(i%5)*8}% / .8)`;x.lineWidth=2+(i%4);x.beginPath();const a=(i*61)%(w*.62),b=(i*113)%h;x.moveTo(a,b);x.lineTo(a+((i*11)%40)-20,b-30-(i%25));x.stroke()}
+    let g=x.createLinearGradient(w*.6,0,w,0);g.addColorStop(0,'#1d2d2a00');g.addColorStop(.3,'#0f1716');x.fillStyle=g;x.fillRect(w*.6,0,w*.4,h)},'forest-edge.jpg');
+  if(photos.length)return;
+  sheet.innerHTML='<p class="sample">Sample photos and logo — add your own to replace them.</p>';
+  for(const f of [f1,f2,f3]){const p={id:++seq,file:f,name:f.name,pos:null,sample:true};photos.push(p);sheet.append(card(p));await analyse(p);draw(p)}
+  refresh();
+}
+async function sampleLogo(){
+  try{await document.fonts.load('800 90px Archivo')}catch(e){}
+  const c=cv(760,200),x=c.getContext('2d');x.fillStyle='#e0362b';x.beginPath();x.arc(100,100,70,0,7);x.fill();
+  x.fillStyle='#fff';x.beginPath();x.arc(100,100,30,0,7);x.fill();
+  x.fillStyle='#e0362b';x.font='800 92px Archivo, sans-serif';x.textBaseline='middle';x.fillText('NORTHLIGHT',195,104);
+  const im=new Image();im.onload=()=>{logoSrc=im;$('#logoPrev').src=im.src;$('#logoPrev').hidden=false;$('#logoHint').textContent='Sample logo — click or drop yours to replace';buildLogo();renderAll()};im.src=c.toDataURL('image/png');
+}
+let saved=null;try{saved=localStorage.getItem('ls-logo')}catch(e){}
+if(saved){const im=new Image();im.onload=()=>{logoSrc=im;$('#logoPrev').src=saved;$('#logoPrev').hidden=false;$('#logoHint').textContent='Click or drop to replace';buildLogo();renderAll()};im.src=saved}
+else sampleLogo();
+refresh();samples();
+}
+</script>
+</body></html>
